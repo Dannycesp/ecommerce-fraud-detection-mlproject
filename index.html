@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Fraud Detection System | E-Commerce Security</title>
+    <meta name="description" content="Real-time fraud detection for e-commerce transactions using machine learning">
+    <style>
+        /* Modern CSS Reset & Variables */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #3B82F6;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #8B5CF6;
+            --gray-50: #F9FAFB;
+            --gray-100: #F3F4F6;
+            --gray-200: #E5E7EB;
+            --gray-300: #D1D5DB;
+            --gray-600: #4B5563;
+            --gray-700: #374151;
+            --gray-800: #1F2937;
+            --gray-900: #111827;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --radius: 0.5rem;
+            --radius-lg: 1rem;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--gray-900);
+            background: linear-gradient(135deg, var(--gray-50) 0%, #E0E7FF 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--info));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 1.125rem;
+            color: var(--gray-600);
+            margin-bottom: 1.5rem;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 0.5rem;
+            height: 0.5rem;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Model Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--gray-600);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Scenario Cards */
+        .scenarios-section {
+            margin-bottom: 3rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--gray-800);
+        }
+
+        .section-subtitle {
+            color: var(--gray-600);
+            margin-bottom: 1.5rem;
+        }
+
+        .scenarios-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .scenario-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+
+        .scenario-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .scenario-card.safe { border-color: var(--success); }
+        .scenario-card.suspicious { border-color: var(--warning); }
+        .scenario-card.high-risk { border-color: var(--danger); }
+        .scenario-card.high-value { border-color: var(--info); }
+
+        .scenario-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .scenario-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--gray-800);
+        }
+
+        .scenario-details {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .test-button {
+            width: 100%;
+            padding: 0.75rem;
+            border: none;
+            border-radius: var(--radius);
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .test-button.safe {
+            background: var(--success);
+            color: white;
+        }
+
+        .test-button.suspicious {
+            background: var(--warning);
+            color: white;
+        }
+
+        .test-button.high-risk {
+            background: var(--danger);
+            color: white;
+        }
+
+        .test-button.high-value {
+            background: var(--info);
+            color: white;
+        }
+
+        .test-button:hover {
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+
+        .test-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Results Display */
+        .results-container {
+            display: none;
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .results-container.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .risk-gauge {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 1.5rem;
+            position: relative;
+        }
+
+        .gauge-circle {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(
+                var(--gauge-color) calc(var(--gauge-percent) * 1%),
+                var(--gray-200) 0
+            );
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .gauge-inner {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gauge-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--gauge-color);
+        }
+
+        .gauge-label {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+
+        .prediction-badge {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .prediction-badge.fraud {
+            background: var(--danger);
+            color: white;
+        }
+
+        .prediction-badge.legit {
+            background: var(--success);
+            color: white;
+        }
+
+        .risk-level {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .recommendation-box {
+            background: var(--gray-50);
+            padding: 1rem;
+            border-radius: var(--radius);
+            border-left: 4px solid var(--rec-color);
+            margin-top: 1.5rem;
+        }
+
+        .recommendation-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .explanation {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: var(--gray-50);
+            border-radius: var(--radius);
+        }
+
+        .explanation-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Custom Test Section */
+        .custom-test-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--gray-200);
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--gray-600);
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: var(--transition);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--gray-700);
+        }
+
+        input, select, textarea {
+            padding: 0.75rem;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius);
+            font-family: inherit;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        textarea {
+            font-family: 'Monaco', 'Courier New', monospace;
+            resize: vertical;
+            min-height: 300px;
+        }
+
+        .json-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--gray-200);
+            color: var(--gray-700);
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Loading State */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* About Section */
+        .about-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .about-card {
+            padding: 1rem;
+            border-left: 4px solid var(--primary);
+            background: var(--gray-50);
+            border-radius: var(--radius);
+        }
+
+        .about-card h3 {
+            font-size: 1.125rem;
+            margin-bottom: 0.5rem;
+            color: var(--gray-800);
+        }
+
+        a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--gray-600);
+            font-size: 0.875rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .scenarios-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Error/Success Messages */
+        .alert {
+            padding: 1rem;
+            border-radius: var(--radius);
+            margin-bottom: 1rem;
+        }
+
+        .alert-error {
+            background: #FEE2E2;
+            color: #991B1B;
+            border-left: 4px solid var(--danger);
+        }
+
+        .alert-success {
+            background: #D1FAE5;
+            color: #065F46;
+            border-left: 4px solid var(--success);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🛡️ AI Fraud Detection System</h1>
+            <p class="subtitle">Real-time e-commerce fraud detection using machine learning</p>
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                <span id="api-status">Checking API...</span>
+            </div>
+
+            <!-- Model Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">82%</div>
+                    <div class="stat-label">F1-Score</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">84%</div>
+                    <div class="stat-label">Precision</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">80%</div>
+                    <div class="stat-label">Recall</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">56</div>
+                    <div class="stat-label">Features</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Quick Test Section -->
+        <section class="scenarios-section">
+            <h2 class="section-title">Quick Test Scenarios</h2>
+            <p class="section-subtitle">Click any scenario to instantly test the fraud detection model</p>
+
+            <div class="scenarios-grid">
+                <!-- Safe Transaction -->
+                <div class="scenario-card safe" onclick="testScenario('safe')">
+                    <div class="scenario-icon">✅</div>
+                    <h3 class="scenario-title">Safe Transaction</h3>
+                    <p class="scenario-details">
+                        $173 • Established Account (5+ years)<br>
+                        All Security Passed • Evening Purchase
+                    </p>
+                    <button class="test-button safe" id="btn-safe">Test This Scenario</button>
+                </div>
+
+                <!-- Suspicious Transaction -->
+                <div class="scenario-card suspicious" onclick="testScenario('suspicious')">
+                    <div class="scenario-icon">⚠️</div>
+                    <h3 class="scenario-title">Suspicious Activity</h3>
+                    <p class="scenario-details">
+                        $296 • Late Night (11 PM)<br>
+                        Weak Security • Established Account
+                    </p>
+                    <button class="test-button suspicious" id="btn-suspicious">Test This Scenario</button>
+                </div>
+
+                <!-- High-Risk Fraud -->
+                <div class="scenario-card high-risk" onclick="testScenario('high_risk')">
+                    <div class="scenario-icon">🚨</div>
+                    <h3 class="scenario-title">High-Risk Fraud</h3>
+                    <p class="scenario-details">
+                        $1,077 • No Security Checks<br>
+                        3 AM Purchase • Gaming Category
+                    </p>
+                    <button class="test-button high-risk" id="btn-high_risk">Test This Scenario</button>
+                </div>
+
+                <!-- High-Value Legitimate -->
+                <div class="scenario-card high-value" onclick="testScenario('high_value')">
+                    <div class="scenario-icon">💎</div>
+                    <h3 class="scenario-title">High-Value Purchase</h3>
+                    <p class="scenario-details">
+                        $613 • Young Account (6 months)<br>
+                        Partial Security • Early Morning
+                    </p>
+                    <button class="test-button high-value" id="btn-high_value">Test This Scenario</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Display -->
+        <div class="results-container" id="results">
+            <div class="result-header">
+                <div class="risk-gauge" style="--gauge-percent: 0; --gauge-color: var(--success)">
+                    <div class="gauge-circle">
+                        <div class="gauge-inner">
+                            <div class="gauge-value" id="gauge-value">0%</div>
+                            <div class="gauge-label">Fraud Risk</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="prediction-badge legit" id="prediction-badge">LEGITIMATE TRANSACTION</div>
+                <div class="risk-level" id="risk-level">Risk Level: Low</div>
+
+                <div class="recommendation-box" style="--rec-color: var(--success)" id="recommendation">
+                    <div class="recommendation-title">
+                        <span id="rec-icon">✓</span>
+                        <span id="rec-text">APPROVE</span>
+                    </div>
+                    <p id="rec-desc">This transaction appears legitimate and can be processed.</p>
+                </div>
+
+                <div class="explanation">
+                    <div class="explanation-title">Why this decision?</div>
+                    <p id="explanation-text">Analysis based on 56 transaction features including amount, security checks, account history, and behavioral patterns.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Test Section -->
+        <section class="custom-test-section">
+            <h2 class="section-title">Custom Test</h2>
+            <p class="section-subtitle">Advanced users: Test with custom transaction data</p>
+
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('expert')">Expert Mode (JSON)</button>
+            </div>
+
+            <div class="tab-content active" id="expert-mode">
+                <div class="json-actions">
+                    <select id="example-select" onchange="loadExample()">
+                        <option value="">Load Example...</option>
+                        <option value="safe">Safe Transaction</option>
+                        <option value="suspicious">Suspicious Transaction</option>
+                        <option value="high_risk">High-Risk Fraud</option>
+                        <option value="high_value">High-Value Purchase</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="json-input">Transaction JSON (56 features required)</label>
+                    <textarea id="json-input" placeholder='{"user_id": 12345, "amount": 150.00, ...}'></textarea>
+                </div>
+
+                <button class="btn btn-primary" onclick="testCustom()" id="btn-custom">
+                    Predict Fraud
+                </button>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section class="about-section">
+            <h2 class="section-title">About This System</h2>
+            <p>This fraud detection system uses an XGBoost machine learning model trained on 299,695 e-commerce transactions. It analyzes 56 features including transaction details, security checks, account history, and behavioral patterns to predict fraudulent activity in real-time.</p>
+
+            <div class="about-grid">
+                <div class="about-card">
+                    <h3>Model Performance</h3>
+                    <ul style="margin-top: 0.5rem; line-height: 2;">
+                        <li>F1-Score: 81.89%</li>
+                        <li>Precision: 84.42%</li>
+                        <li>Recall: 79.50%</li>
+                        <li>False Alarm Rate: 0.33%</li>
+                    </ul>
+                </div>
+
+                <div class="about-card">
+                    <h3>Key Features Analyzed</h3>
+                    <ul style="margin-top: 0.5rem; line-height: 2;">
+                        <li>Transaction Amount</li>
+                        <li>Security Checks (AVS, CVV, 3DS)</li>
+                        <li>Account Age & History</li>
+                        <li>Geographic & Temporal Patterns</li>
+                    </ul>
+                </div>
+
+                <div class="about-card">
+                    <h3>Resources</h3>
+                    <ul style="margin-top: 0.5rem; line-height: 2;">
+                        <li><a href="https://github.com/Dannycesp/ecommerce-fraud-detection-mlproject" target="_blank">GitHub Repository</a></li>
+                        <li><a href="TESTING_GUIDE.md">API Documentation</a></li>
+                        <li><a href="https://ecommerce-fraud-detection-ml25.onrender.com/health" target="_blank">API Health Check</a></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>Built by Dannycesp | <a href="https://github.com/Dannycesp" target="_blank">@Dannycesp</a></p>
+            <p style="margin-top: 0.5rem; font-size: 0.75rem;">Deployed on Render | XGBoost ML Model | 2026</p>
+        </footer>
+    </div>
+
+    <script>
+        // API Configuration
+        const API_URL = 'https://ecommerce-fraud-detection-ml25.onrender.com';
+
+        // Scenario Data
+        const SCENARIOS = {
+            safe: {"user_id": 773.0, "account_age_days": 1875.0, "total_transactions_user": 45.0, "avg_amount_user": 169.42, "amount": 173.39, "promo_used": 1.0, "avs_match": 1.0, "cvv_result": 1.0, "three_ds_flag": 1.0, "shipping_distance_km": 430.75, "is_distant_shipping": 0.0, "distance_amount_interaction": 74687.7425, "log_shipping_distance": 6.067846717026788, "log_amount": 5.161294170381369, "amount_zscore": 0.0129346925401918, "is_high_amount": 0.0, "amount_to_avg_ratio": 1.0174275319798145, "security_score": 3.0, "no_security_checks": 0.0, "all_security_passed": 1.0, "is_new_account": 0.0, "log_account_age": 7.53689712956617, "is_high_risk_country": 1.0, "is_cross_border": 0.0, "is_web_channel": 0.0, "web_high_amount": 0.0, "hour": 20.0, "day_of_week": 5.0, "is_weekend": 1.0, "is_odd_hour": 0.0, "channel_web": 0.0, "merchant_category_fashion": 0.0, "merchant_category_gaming": 0.0, "merchant_category_grocery": 0.0, "merchant_category_travel": 0.0, "country_ES": 0.0, "country_FR": 0.0, "country_GB": 0.0, "country_IT": 0.0, "country_NL": 0.0, "country_PL": 1.0, "country_RO": 0.0, "country_TR": 0.0, "country_US": 0.0, "bin_country_ES": 0.0, "bin_country_FR": 0.0, "bin_country_GB": 0.0, "bin_country_IT": 0.0, "bin_country_NL": 0.0, "bin_country_PL": 1.0, "bin_country_RO": 0.0, "bin_country_TR": 0.0, "bin_country_US": 0.0, "account_maturity_young": 0.0, "account_maturity_established": 0.0, "account_maturity_veteran": 1.0},
+            high_risk: {"user_id": 2520.0, "account_age_days": 1194.0, "total_transactions_user": 47.0, "avg_amount_user": 38.42, "amount": 1077.16, "promo_used": 0.0, "avs_match": 0.0, "cvv_result": 0.0, "three_ds_flag": 0.0, "shipping_distance_km": 495.77, "is_distant_shipping": 0.0, "distance_amount_interaction": 534023.6132, "log_shipping_distance": 6.208127142322502, "log_amount": 6.983011163460904, "amount_zscore": 3.3843280929972046, "is_high_amount": 1.0, "amount_to_avg_ratio": 27.32521562658549, "security_score": 0.0, "no_security_checks": 1.0, "all_security_passed": 0.0, "is_new_account": 0.0, "log_account_age": 7.085901464365611, "is_high_risk_country": 1.0, "is_cross_border": 0.0, "is_web_channel": 1.0, "web_high_amount": 1.0, "hour": 3.0, "day_of_week": 5.0, "is_weekend": 1.0, "is_odd_hour": 1.0, "channel_web": 1.0, "merchant_category_fashion": 0.0, "merchant_category_gaming": 1.0, "merchant_category_grocery": 0.0, "merchant_category_travel": 0.0, "country_ES": 0.0, "country_FR": 0.0, "country_GB": 0.0, "country_IT": 0.0, "country_NL": 0.0, "country_PL": 0.0, "country_RO": 0.0, "country_TR": 1.0, "country_US": 0.0, "bin_country_ES": 0.0, "bin_country_FR": 0.0, "bin_country_GB": 0.0, "bin_country_IT": 0.0, "bin_country_NL": 0.0, "bin_country_PL": 0.0, "bin_country_RO": 0.0, "bin_country_TR": 1.0, "bin_country_US": 0.0, "account_maturity_young": 0.0, "account_maturity_established": 0.0, "account_maturity_veteran": 1.0},
+            high_value: {"user_id": 4769.0, "account_age_days": 172.0, "total_transactions_user": 47.0, "avg_amount_user": 252.0, "amount": 612.64, "promo_used": 0.0, "avs_match": 0.0, "cvv_result": 1.0, "three_ds_flag": 1.0, "shipping_distance_km": 91.2, "is_distant_shipping": 0.0, "distance_amount_interaction": 55872.768, "log_shipping_distance": 4.523960130562548, "log_amount": 6.419408436976573, "amount_zscore": 1.1750044125175807, "is_high_amount": 1.0, "amount_to_avg_ratio": 2.421501976284585, "security_score": 2.0, "no_security_checks": 0.0, "all_security_passed": 0.0, "is_new_account": 0.0, "log_account_age": 5.153291594497779, "is_high_risk_country": 0.0, "is_cross_border": 0.0, "is_web_channel": 0.0, "web_high_amount": 0.0, "hour": 5.0, "day_of_week": 5.0, "is_weekend": 1.0, "is_odd_hour": 1.0, "channel_web": 0.0, "merchant_category_fashion": 0.0, "merchant_category_gaming": 0.0, "merchant_category_grocery": 0.0, "merchant_category_travel": 0.0, "country_ES": 0.0, "country_FR": 0.0, "country_GB": 0.0, "country_IT": 0.0, "country_NL": 0.0, "country_PL": 0.0, "country_RO": 0.0, "country_TR": 0.0, "country_US": 1.0, "bin_country_ES": 0.0, "bin_country_FR": 0.0, "bin_country_GB": 0.0, "bin_country_IT": 0.0, "bin_country_NL": 0.0, "bin_country_PL": 0.0, "bin_country_RO": 0.0, "bin_country_TR": 0.0, "bin_country_US": 1.0, "account_maturity_young": 1.0, "account_maturity_established": 0.0, "account_maturity_veteran": 0.0},
+            suspicious: {"user_id": 921.0, "account_age_days": 977.0, "total_transactions_user": 55.0, "avg_amount_user": 263.39, "amount": 296.49, "promo_used": 0.0, "avs_match": 1.0, "cvv_result": 0.0, "three_ds_flag": 0.0, "shipping_distance_km": 13.14, "is_distant_shipping": 0.0, "distance_amount_interaction": 3895.878600000001, "log_shipping_distance": 2.6490076604684267, "log_amount": 5.695380610975362, "amount_zscore": 0.1078434063174688, "is_high_amount": 0.0, "amount_to_avg_ratio": 1.1214115511176672, "security_score": 1.0, "no_security_checks": 0.0, "all_security_passed": 0.0, "is_new_account": 0.0, "log_account_age": 6.885509670034818, "is_high_risk_country": 0.0, "is_cross_border": 0.0, "is_web_channel": 0.0, "web_high_amount": 0.0, "hour": 23.0, "day_of_week": 1.0, "is_weekend": 0.0, "is_odd_hour": 1.0, "channel_web": 0.0, "merchant_category_fashion": 0.0, "merchant_category_gaming": 0.0, "merchant_category_grocery": 0.0, "merchant_category_travel": 0.0, "country_ES": 1.0, "country_FR": 0.0, "country_GB": 0.0, "country_IT": 0.0, "country_NL": 0.0, "country_PL": 0.0, "country_RO": 0.0, "country_TR": 0.0, "country_US": 0.0, "bin_country_ES": 1.0, "bin_country_FR": 0.0, "bin_country_GB": 0.0, "bin_country_IT": 0.0, "bin_country_NL": 0.0, "bin_country_PL": 0.0, "bin_country_RO": 0.0, "bin_country_TR": 0.0, "bin_country_US": 0.0, "account_maturity_young": 0.0, "account_maturity_established": 0.0, "account_maturity_veteran": 1.0}
+        };
+
+        // Check API Health on Load
+        async function checkAPIHealth() {
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                if (response.ok) {
+                    document.getElementById('api-status').textContent = '✓ API Online';
+                } else {
+                    document.getElementById('api-status').textContent = '⚠️ API Degraded';
+                }
+            } catch (error) {
+                document.getElementById('api-status').textContent = '✗ API Offline';
+            }
+        }
+
+        // Test Scenario
+        async function testScenario(scenarioName) {
+            const transaction = SCENARIOS[scenarioName];
+            const button = document.getElementById(`btn-${scenarioName}`);
+
+            // Disable button and show loading
+            button.disabled = true;
+            button.innerHTML = '<span class="loading"></span> Testing...';
+
+            try {
+                const response = await fetch(`${API_URL}/predict`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(transaction)
+                });
+
+                if (!response.ok) throw new Error('API request failed');
+
+                const result = await response.json();
+                displayResults(result);
+
+                // Scroll to results
+                document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            } catch (error) {
+                alert('Error: Unable to connect to API. Please try again.\n\n' + error.message);
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Test This Scenario';
+            }
+        }
+
+        // Display Results
+        function displayResults(result) {
+            const { prediction, fraud_probability, risk_level, recommendation } = result;
+
+            // Show results container
+            const resultsContainer = document.getElementById('results');
+            resultsContainer.classList.add('show');
+
+            // Update gauge
+            const percentage = Math.round(fraud_probability * 100);
+            let gaugeColor;
+            if (percentage < 30) gaugeColor = 'var(--success)';
+            else if (percentage < 60) gaugeColor = 'var(--warning)';
+            else if (percentage < 90) gaugeColor = 'var(--danger)';
+            else gaugeColor = '#DC2626';
+
+            const gauge = document.querySelector('.risk-gauge');
+            gauge.style.setProperty('--gauge-percent', percentage);
+            gauge.style.setProperty('--gauge-color', gaugeColor);
+            document.getElementById('gauge-value').textContent = `${percentage}%`;
+
+            // Update prediction badge
+            const badge = document.getElementById('prediction-badge');
+            if (prediction === 1) {
+                badge.textContent = '🚨 FRAUD DETECTED';
+                badge.className = 'prediction-badge fraud';
+            } else {
+                badge.textContent = '✓ LEGITIMATE TRANSACTION';
+                badge.className = 'prediction-badge legit';
+            }
+
+            // Update risk level
+            const riskLevelEl = document.getElementById('risk-level');
+            riskLevelEl.textContent = `Risk Level: ${risk_level.charAt(0).toUpperCase() + risk_level.slice(1)}`;
+            riskLevelEl.style.color = gaugeColor;
+
+            // Update recommendation
+            const recBox = document.getElementById('recommendation');
+            const recIcon = document.getElementById('rec-icon');
+            const recText = document.getElementById('rec-text');
+            const recDesc = document.getElementById('rec-desc');
+
+            if (recommendation === 'approve') {
+                recBox.style.setProperty('--rec-color', 'var(--success)');
+                recIcon.textContent = '✓';
+                recText.textContent = 'APPROVE';
+                recDesc.textContent = 'This transaction appears legitimate and can be processed automatically.';
+            } else if (recommendation === 'review') {
+                recBox.style.setProperty('--rec-color', 'var(--warning)');
+                recIcon.textContent = '⚠️';
+                recText.textContent = 'MANUAL REVIEW';
+                recDesc.textContent = 'This transaction shows some risk indicators. Recommend manual review before approval.';
+            } else {
+                recBox.style.setProperty('--rec-color', 'var(--danger)');
+                recIcon.textContent = '🚫';
+                recText.textContent = 'DECLINE';
+                recDesc.textContent = 'This transaction shows high fraud risk. Recommend declining or further investigation.';
+            }
+
+            // Update explanation
+            let explanation = 'Analysis based on 56 features. ';
+            if (prediction === 1) {
+                explanation += 'Key fraud indicators detected: ';
+                const indicators = [];
+                if (fraud_probability > 0.9) indicators.push('very high fraud probability');
+                if (risk_level === 'critical') indicators.push('critical risk level');
+                explanation += indicators.join(', ') + '.';
+            } else {
+                explanation += 'Transaction appears normal with low fraud probability.';
+            }
+            document.getElementById('explanation-text').textContent = explanation;
+        }
+
+        // Load Example into JSON Editor
+        function loadExample() {
+            const select = document.getElementById('example-select');
+            const scenario = select.value;
+
+            if (scenario) {
+                const transaction = SCENARIOS[scenario];
+                document.getElementById('json-input').value = JSON.stringify(transaction, null, 2);
+            }
+        }
+
+        // Test Custom JSON
+        async function testCustom() {
+            const jsonInput = document.getElementById('json-input').value;
+            const button = document.getElementById('btn-custom');
+
+            if (!jsonInput.trim()) {
+                alert('Please enter transaction JSON or load an example.');
+                return;
+            }
+
+            try {
+                const transaction = JSON.parse(jsonInput);
+
+                button.disabled = true;
+                button.innerHTML = '<span class="loading"></span> Predicting...';
+
+                const response = await fetch(`${API_URL}/predict`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(transaction)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.details || 'API request failed');
+                }
+
+                const result = await response.json();
+                displayResults(result);
+
+                // Scroll to results
+                document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            } catch (error) {
+                if (error instanceof SyntaxError) {
+                    alert('Invalid JSON format. Please check your input.');
+                } else {
+                    alert('Error: ' + error.message);
+                }
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Predict Fraud';
+            }
+        }
+
+        // Tab Switching
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`${tabName}-mode`).classList.add('active');
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            checkAPIHealth();
+        });
+    </script>
+</body>
+</html>

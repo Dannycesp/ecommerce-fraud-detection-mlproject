@@ -1,0 +1,123 @@
+[project]
+name = "ecommerce-fraud-detection"
+version = "1.0.0"
+description = "ML Zoomcamp Capstone 1 - E-Commerce Fraud Detection using Machine Learning"
+authors = [
+    {name = "Danny", email = "your-email@example.com"}
+]
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+
+dependencies = [
+    # Data manipulation
+    "pandas>=2.2.0",
+    "numpy>=1.26.0",
+
+    # Machine Learning
+    "scikit-learn>=1.5.0",
+    "xgboost>=2.0.0",
+    "lightgbm>=4.0.0",
+
+    # Imbalanced data handling (optional)
+    "imbalanced-learn>=0.12.0",
+
+    # Visualization
+    "matplotlib>=3.8.0",
+    "seaborn>=0.13.0",
+    "missingno>=0.5.0",
+
+    # Notebooks
+    "jupyter>=1.0.0",
+    "jupyterlab>=4.0.0",
+    "ipykernel>=6.29.0",
+
+    # Model persistence
+    "joblib>=1.4.0",
+
+    # Web service
+    "flask>=3.0.0",
+    "flask-cors>=4.0.0",
+
+    # Data download
+    "kaggle>=1.6.0",
+
+    # Progress bars (useful for training)
+    "tqdm>=4.66.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    # Code quality
+    "black>=24.0.0",
+    "ruff>=0.1.0",
+    "mypy>=1.8.0",
+
+    # Testing
+    "pytest>=8.0.0",
+    "pytest-cov>=4.1.0",
+
+    # Jupyter extensions
+    "notebook>=7.0.0",
+]
+
+hyperparameter-tuning = [
+    # Advanced hyperparameter optimization
+    "optuna>=3.6.0",
+    "scikit-optimize>=0.10.0",
+]
+
+deep-learning = [
+    # If exploring neural networks
+    "tensorflow>=2.15.0",
+    "keras>=3.0.0",
+]
+
+[build-system]
+requires = ["setuptools>=68.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.black]
+line-length = 100
+target-version = ['py311']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  # directories
+  \.git
+  | \.venv
+  | build
+  | dist
+  | notebooks
+)/
+'''
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+select = [
+    "E",  # pycodestyle errors
+    "W",  # pycodestyle warnings
+    "F",  # pyflakes
+    "I",  # isort
+    "B",  # flake8-bugbear
+    "C4", # flake8-comprehensions
+]
+ignore = [
+    "E501", # line too long (handled by black)
+    "B008", # do not perform function calls in argument defaults
+    "C901", # too complex
+]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "--verbose --cov=src --cov-report=html --cov-report=term"

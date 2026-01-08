@@ -1,0 +1,30 @@
+About Dataset
+
+Datacard taken from:
+
+https://www.kaggle.com/datasets/umuttuygurr/e-commerce-fraud-detection-dataset/data
+
+🌍 Storyline: The Digital Bazaar
+
+In 2024, e-commerce platforms across Istanbul, Berlin, New York, London, and Paris began noticing strange transaction bursts.
+Some cards tested with $1 purchases at midnight.
+Others shipped “gaming accessories” 5,000 km away.
+Promo codes were being reused from freshly created accounts.
+
+To investigate these global patterns safely, this synthetic dataset recreates realistic fraud behavior across countries, channels, and user profiles — allowing anyone to build, test, and compare fraud-detection models without exposing any real user data.
+
+💡 What makes it special
+
+🧍‍♀️ 6 000 unique users performing ≈300 000 transactions
+
+💳 Multiple transactions per user (40–60) → enables behavioral analysis
+
+🧩 Strong feature correlations — not random noise
+
+🌐 Cross-country dynamics (country, bin_country)
+
+💸 Natural imbalance (~2 % fraud) just like real financial systems
+
+🕓 Time realism — night-time fraud spikes, daily rhythms
+
+🧠 Feature explainability — easy to visualize, model, and interpret
